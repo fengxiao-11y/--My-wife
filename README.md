@@ -11,6 +11,28 @@
 2. **取代表帧** —— 每个镜头取中间一张，全分辨率
 3. **拼表** —— 一堆帧拼成一张联络表，一次看完
 
+## 两条路
+
+**A. 找镜头（推荐用 PySceneDetect）**
+
+```bash
+pip install scenedetect            # 还要 apt install libgl1 libglib2.0-0
+python3 cuts.py 视频.mp4 --out 镜头.json
+```
+
+**B. 自己算（不用装 OpenCV，纯 av+numpy）**
+
+```bash
+python3 cut.py 视频.mp4 --top 20   # 帧差 + 密度 + A/B 分级
+```
+
+**转写人声（纯 CPU）**
+
+```bash
+pip install faster-whisper
+python3 transcribe.py 视频.mp4 --model tiny
+```
+
 ## 怎么用
 
 ```bash
@@ -45,7 +67,7 @@ fps 59.2 · 取样 1511 · 中位差 1.75 · 报 50 个：A 18 / B 32
 
 | 素材 | 帧率 | 报点 | 核对结果 |
 |---|---|---|---|
-| 33 秒做饭 | 30 | 25（A13 / B12） | 主干 15 个里报出 13 个；漏的 2 个是真切（报得准） |
+| 33 秒做饭 | 30 | 25（A13 / B12） | 帧差版；PySceneDetect 版是 15 个，跟手数的「主干」一致 |
 | 25.5 秒混剪 | 60 | 36（A21 / B15） | 核过 27 个，真 23 假 4（假的都是衣摆） |
 
 判据（当前的）：
