@@ -6,7 +6,7 @@
 """
 import sys, av, numpy as np
 
-def analyse(path, step=1, thresh_ratio=8.0):
+def analyse(path, step=1, thresh_ratio=3.5):
     c = av.open(path)
     st = c.streams.video[0]
     fps = float(st.average_rate) if st.average_rate else 30.0
@@ -22,7 +22,7 @@ def analyse(path, step=1, thresh_ratio=8.0):
     c.close()
     return fps, diffs
 
-def pick(diffs, k=8.0):
+def pick(diffs, k=3.5):
     med = float(np.median([d for _, d, _ in diffs])) or 1.0
     # 候选：差分超过中位数的 k 倍，且面积 > 25%
     hits = [(i, d, ar) for i, d, ar in diffs if d > med * k and ar > 25]
