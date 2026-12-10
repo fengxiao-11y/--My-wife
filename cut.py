@@ -17,20 +17,27 @@ def analyse(path, step=1, thresh_ratio=8.0):
         a = frame.to_ndarray(format='rgb24').astype(np.int16)
         if prev is not None:
             d = np.abs(a - prev)
-            diffs.append((i, float(d.mean()), float((d.max(axis=2) > 25).mean() * 100)))
+            diffs.append((i, float(d.mean()), float((d.max(axis=2) > 12).mean() * 100)))
         prev = a
     c.close()
     return fps, diffs
 
 def pick(diffs, k=8.0):
     med = float(np.median([d for _, d, _ in diffs])) or 1.0
-    hits = [(i, d, ar) for i, d, ar in diffs if d > med * k]
+    # 候选：差分超过中位数的 k 倍，且面积 > 25%
+    hits = [(i, d, ar) for i, d, ar in diffs if d > med * k and ar > 25]
     out = []
-    for n, (i, d, ar) in enumerate(hits):
-        neigh = [x for x in hits if abs(x[0] - i) <= 30 and x[0] != i]
-        dense = len(neigh) >= 2
-        level = 'B' if dense and ar < 85 else 'A'
-        out.append((level, i, d, ar, med))
+    for i, d, ar in hits:
+        # 密度：1 秒（±15 帧）内 ≥3 个候选，且中间断过
+        near = [x[0] for x in hits if abs(x[0] - i) <= 15]
+        dense = len(near) >= 3
+        if dense:
+            # 密峰段内只报局部峰
+            if any(abs(x[0] - i) <= 5 and x[1] > d for x in hits):
+                continue
+            out.append(('B', i, d, ar, med))
+        else:
+            out.append(('A', i, d, ar, med))
     return out, med
 
 def main():
